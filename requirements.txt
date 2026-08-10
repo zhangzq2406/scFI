@@ -1,0 +1,13 @@
+# Core dependencies for scFI.
+# Install a PyTorch build appropriate for your CPU/CUDA platform first:
+#   https://pytorch.org/get-started/locally/
+numpy==1.26.4
+scipy==1.10.1
+scikit-learn==1.8.0
+PyYAML>=6.0
+matplotlib==3.7.0
+tqdm==4.67.3
+scanpy==1.11.5
+anndata==0.12.10
+pandas==2.3.3
+h5py==3.15.1

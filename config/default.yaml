@@ -1,0 +1,182 @@
+# scFI default configuration
+#
+# Minimum fields most users need to edit:
+#   data.data_path      path to a cell-by-gene H5AD file
+#   data.layer          "" for adata.X, or the name of a count layer
+#   data.cell_type_key  optional obs column for scFI-CTD; leave "" to use scFI-MMD only
+#
+# Internal Stage-1 method keys:
+#   celltype = scFI-CTD
+#   scimpute = scFI-MMD (historical internal key; not the external scImpute baseline)
+
+seed: 0
+experiment:
+  root_dir: results
+  run_name: scfi_run
+data:
+  kind: h5ad
+  data_path: data/input.h5ad
+  layer: ''
+  cell_type_key: ''
+  mode: real
+  truth_layer: ''
+  mask_layer: ''
+  synthetic_n_cells: 360
+  synthetic_n_genes: 300
+  synthetic_n_cell_types: 3
+  synthetic_dropout_rate: 0.6
+  eval:
+    strategy: none
+    holdout_frac: 0.0
+    seed: 0
+pipeline:
+  run_stage1: true
+  run_stage2: true
+gpu_transition_reserve:
+  enable: false
+  device: cuda:0
+  chunk_gb: 1
+  touch: true
+  auto_fraction: 0.85
+  min_reserve_gb: 0
+  max_reserve_gb: null
+  keep_free_gb: 2.0
+  release_before_stage2: true
+  size_gb: null
+stage1:
+  infer:
+    methods:
+    - celltype
+    - scimpute
+    compare_metric: F1
+    fallback_method_order:
+    - celltype
+    - scimpute
+    two_stage_selection: true
+    two_stage_f1_margin: 0.0
+    two_stage_stage2_metric: dropout_MSE
+    two_stage_stage2_smaller_is_better: true
+    precomputed_stage1_dir: ''
+    precomputed_mask_path: ''
+    precomputed_dense_posterior_path: ''
+    output_dir: ''
+    save_dense_posterior: true
+    celltype_min_cells_per_type: 20
+    celltype_min_nonzero_count: 5
+    celltype_min_nonzero_frac: 0.1
+    celltype_min_gene_nonzero_median: 0.0
+    celltype_require_support_ge_cell_median: false
+    celltype_support_score_power: 1.0
+    scimpute_threshold: 0.5
+    scimpute_kcluster: 10
+    scimpute_min_cells_per_cluster: 2
+    scimpute_min_gene_nonpoint: 2
+  evaluation:
+    enabled: true
+    save_figures: true
+    save_tables: true
+    threshold_scan: true
+    by_celltype: true
+    by_gene_bin: true
+    by_depth_bin: true
+stage2:
+  name: stage2
+  target_sum: 10000.0
+  gene_prior_mode: gene_median
+  lambda_cons: 0.5
+  lambda_recon: 0.5
+  cond_prob: 0.5
+  grad_clip: 5.0
+  log_interval: 50
+  path_sigma: 0.05
+  init_noise_scale: 0.5
+  precomputed_stage1_dir: ''
+  precomputed_mask_path: ''
+  precomputed_dense_posterior_path: ''
+  stage1_result_dir: ''
+  stage1_mask_path: ''
+  stage1_dense_posterior_path: ''
+  model:
+    hidden_dim: 256
+    n_layers: 4
+    time_dim: 64
+    cell_type_dim: 32
+    gene_emb_dim: 32
+    n_heads: 4
+    dropout: 0.1
+    use_attention: true
+    num_latents: 64
+    latent_self_attn: true
+    use_decoder_cross_attn: true
+    ffn_mult: 4.0
+    layer_scale_init: 0.0001
+    stochastic_depth: 0.05
+    control_residual_scale: 0.5
+  train:
+    batch_size: 32
+    num_workers: 0
+    lr: 0.0005
+    weight_decay: 0.0001
+    num_epochs: 500
+    val_frac: 0.1
+    val_seed: 0
+    early_stopping_patience: 10
+    early_stopping_min_delta: 0.0001
+    early_stopping_min_epochs: 300
+    target_sampling_mode: posterior_mixed
+    posterior_target_source: max
+    posterior_target_only_zeros: true
+    posterior_temperature: 1.0
+    posterior_target_cap: 1.0
+    posterior_min_prob: 0.0
+    posterior_target_weight: 0.6
+    aux_nonzero_cond_prob: 0.6
+    method_specific_models: true
+    loss_weighting:
+      enabled: true
+      base_weight: 0.25
+      posterior_scale: 0.75
+      posterior_power: 1.0
+      normalize_by_weight_sum: true
+    posterior_hint:
+      strategy: posterior_soft
+      use_batch_posterior: true
+      false_positive_rate: 0.05
+      false_negative_rate: 0.1
+      positive_low: 0.7
+      positive_high: 1.0
+      fp_low: 0.05
+      fp_high: 0.3
+      hint_dropout_prob: 0.0
+      noise:
+        flip_prob: 0.05
+        soft_low: 0.7
+        soft_high: 1.0
+        positive_low: 0.7
+        positive_high: 1.0
+        false_positive_rate: 0.05
+        false_negative_rate: 0.1
+        fp_low: 0.05
+        fp_high: 0.3
+        hint_dropout_prob: 0.0
+  fm:
+    sigma_min: 0.01
+  output_dir: ''
+  infer:
+    batch_size: 64
+    n_steps: 80
+    clip_z: 5.0
+    z_cap_quantile: 0.995
+    z_cap_max: 5.0
+    anchor_mode: gene_median
+    gene_cap_quantile: 0.9
+    posterior_thr: 0.3
+    posterior_exponent: 1.5
+    alpha_low: 0.7
+    alpha_high: 0.95
+    init_noise_scale: 0.5
+    blend_mode: residual_delta
+    export_all_stage1_methods: true
+log:
+  name: scFI
+  dir: ''

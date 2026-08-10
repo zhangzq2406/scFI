@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use scFI, please cite the associated manuscript."
+title: "scFI: dropout-aware conditional flow matching for single-cell RNA-seq imputation"
+type: software
+version: 1.0.0
+authors:
+  - family-names: Zhang
+    given-names: Zhiqiang
+  - family-names: Lin
+    given-names: Yuwei
+  - family-names: Zhu
+    given-names: Youzhuo
+  - family-names: Wei
+    given-names: Leyi

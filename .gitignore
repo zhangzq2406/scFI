@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.conda/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime outputs
+results/
+results_*/
+*.log
+
+# Local data and checkpoints
+data/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Large generated arrays
+*.npy
+*.npz
+
